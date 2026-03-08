@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HackerLingo</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Courier New, monospace;
+background:black;
+color:#00ff9c;
+text-align:center;
+overflow:hidden;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+h1{
+font-size:45px;
+background:linear-gradient(90deg,#00ff9c,#00e1ff,#a855f7,#ff4d4d,#facc15);
+-webkit-background-clip:text;
+color:transparent;
+}
+
+.screen{
+padding-top:80px;
+}
+
+button{
+padding:12px 20px;
+margin:10px;
+font-size:16px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#00ff9c;
+color:black;
+}
+
+button:hover{
+transform:scale(1.1);
+}
+
+.levelBtn{
+display:inline-block;
+width:80px;
+margin:10px;
+background:#111;
+color:#00ff9c;
+border:1px solid #00ff9c;
+}
+
+.option{
+display:block;
+width:300px;
+margin:10px auto;
+background:#111;
+color:white;
+border:1px solid #00ff9c;
+}
+
+.option:hover{
+background:#00ff9c;
+color:black;
+}
+
+#progressbar{
+width:300px;
+height:10px;
+background:#222;
+margin:15px auto;
+border-radius:10px;
+}
+
+#progress{
+height:10px;
+width:0%;
+background:linear-gradient(90deg,#00ff9c,#00e1ff,#a855f7);
+border-radius:10px;
+}
+
+.stats{
+margin-top:15px;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="start" class="screen">
+
+<h1>HackerLingo</h1>
+<p>Learn Technical English Like a Hacker</p>
+
+<button onclick="showLevels()">Start Game</button>
+
+</div>
+
+<div id="levels" class="screen" style="display:none">
+
+<h2>Select Level</h2>
+
+<div id="levelButtons"></div>
+
+</div>
+
+<div id="game" class="screen" style="display:none">
+
+<h2 id="levelTitle"></h2>
+
+<div id="progressbar">
+<div id="progress"></div>
+</div>
+
+<p id="question"></p>
+
+<div id="answers"></div>
+
+<p id="result"></p>
+
+<div class="stats">
+⭐ XP: <span id="xp">0</span> |
+❤️ Lives: <span id="lives">3</span>
+</div>
+
+</div>
+
+<script>
+
+const questions=[
+
+{q:"Algorithm",a:["Step-by-step solution","Computer screen","Internet cable"],c:0},
+{q:"Database",a:["Data storage system","Computer virus","Keyboard"],c:0},
+{q:"Server",a:["Computer providing services","Gaming console","Text editor"],c:0},
+{q:"Network",a:["Connected computers","Mouse device","Printer"],c:0},
+{q:"Bug",a:["Software error","Monitor","USB"],c:0},
+{q:"Firewall",a:["Security protection","Computer fan","Keyboard"],c:0},
+{q:"Hardware",a:["Physical computer parts","Website","Program"],c:0},
+{q:"Software",a:["Programs and apps","Metal case","Cable"],c:0},
+{q:"Encryption",a:["Data protection","File deletion","Internet speed"],c:0},
+{q:"Cloud Computing",a:["Internet services","Printer","Hard disk"],c:0}
+
+]
+
+let current=0
+let xp=0
+let lives=3
+
+function showLevels(){
+
+document.getElementById("start").style.display="none"
+document.getElementById("levels").style.display="block"
+
+let html=""
+
+for(let i=1;i<=10;i++){
+
+html+=`<button class="levelBtn" onclick="startGame(${i-1})">Level ${i}</button>`
+
+}
+
+document.getElementById("levelButtons").innerHTML=html
+
+}
+
+function startGame(level){
+
+current=level
+
+document.getElementById("levels").style.display="none"
+document.getElementById("game").style.display="block"
+
+loadQuestion()
+
+}
+
+function loadQuestion(){
+
+let q=questions[current]
+
+document.getElementById("levelTitle").innerText="Level "+(current+1)
+
+document.getElementById("question").innerText=
+"What does '"+q.q+"' mean?"
+
+let html=""
+
+q.a.forEach((option,i)=>{
+
+html+=`<button class="option" onclick="check(${i})">${option}</button>`
+
+})
+
+document.getElementById("answers").innerHTML=html
+
+updateProgress()
+
+}
+
+function check(i){
+
+let q=questions[current]
+
+if(i===q.c){
+
+document.getElementById("result").innerText="✔ Correct!"
+xp+=10
+
+}else{
+
+document.getElementById("result").innerText="✖ Wrong!"
+lives--
+
+if(lives<=0){
+gameOver()
+return
+}
+
+}
+
+document.getElementById("xp").innerText=xp
+document.getElementById("lives").innerText=lives
+
+current++
+
+if(current>=questions.length){
+win()
+}else{
+setTimeout(loadQuestion,800)
+}
+
+}
+
+function updateProgress(){
+
+let percent=(current/questions.length)*100
+document.getElementById("progress").style.width=percent+"%"
+
+}
+
+function win(){
+
+document.getElementById("game").innerHTML=
+"<h2>ACCESS GRANTED</h2>"+
+"<p>You completed HackerLingo</p>"+
+"<p>XP: "+xp+"</p>"
+
+}
+
+function gameOver(){
+
+document.getElementById("game").innerHTML=
+"<h2>ACCESS DENIED</h2>"+
+"<p>XP: "+xp+"</p>"
+
+}
+
+/* MATRIX EFFECT */
+
+const canvas=document.getElementById("matrix")
+const ctx=canvas.getContext("2d")
+
+canvas.height=window.innerHeight
+canvas.width=window.innerWidth
+
+const letters="01ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+const fontSize=14
+const columns=canvas.width/fontSize
+
+const drops=[]
+
+for(let x=0;x<columns;x++)
+drops[x]=1
+
+function draw(){
+
+ctx.fillStyle="rgba(0,0,0,0.05)"
+ctx.fillRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="#0f0"
+ctx.font=fontSize+"px monospace"
+
+for(let i=0;i<drops.length;i++){
+
+const text=letters[Math.floor(Math.random()*letters.length)]
+
+ctx.fillText(text,i*fontSize,drops[i]*fontSize)
+
+if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+drops[i]=0
+
+drops[i]++
+
+}
+
+}
+
+setInterval(draw,33)
+
+</script>
+
+</body>
+</html>
